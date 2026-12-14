@@ -1,0 +1,1 @@
+# Game-Ai-Kosakata-Jepang-
