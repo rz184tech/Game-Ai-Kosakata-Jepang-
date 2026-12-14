@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nihongo Quest: Battle of Words (Pemula - Master)</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --bg-panel: #1e293b;
+    --border-gold: #f59e0b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --hp-hero: #22c55e;
+    --hp-enemy: #ef4444;
+    --accent-blue: #38bdf8;
+    --accent-purple: #a855f7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at top, #1e1b4b, #090d16 80%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    overflow-x: hidden;
+  }
+
+  .game-container {
+    width: 100%;
+    max-width: 840px;
+    background: rgba(30, 41, 59, 0.94);
+    border: 3px solid var(--border-gold);
+    border-radius: 16px;
+    box-shadow: 0 0 35px rgba(245, 158, 11, 0.25), inset 0 0 20px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Header Bar */
+  .top-bar {
+    background: linear-gradient(90deg, #0f172a, #1e1b4b, #0f172a);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #334155;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .game-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--border-gold);
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+
+  .stats-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: #0f172a;
+    border: 1px solid #475569;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .badge.rank {
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+  }
+
+  .badge.combo {
+    border-color: var(--accent-purple);
+    color: #e879f9;
+  }
+
+  .btn-icon {
+    background: #334155;
+    color: white;
+    border: 1px solid #64748b;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+
+  .btn-icon:hover {
+    background: #475569;
+    border-color: var(--border-gold);
+  }
+
+  /* Timer Bar (Khusus Menengah - Master) */
+  .timer-container {
+    width: 100%;
+    height: 6px;
+    background: #0f172a;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e);
+    transition: width 0.1s linear;
+  }
+
+  /* Battle Arena */
+  .arena {
+    position: relative;
+    height: 265px;
+    background: linear-gradient(180deg, #1e1b4b 0%, #312e81 48%, #14532d 52%, #052e16 100%);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    overflow: hidden;
+    border-bottom: 3px solid #475569;
+  }
+
+  .moon {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fef08a, #f59e0b);
+    box-shadow: 0 0 30px #f59e0b;
+    opacity: 0.85;
+  }
+
+  .combatant {
+    width: 44%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+  }
+
+  .status-box {
+    width: 100%;
+    max-width: 245px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 2px solid #475569;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+
+  .name-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .hp-bar-bg {
+    width: 100%;
+    height: 12px;
+    background: #334155;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #0f172a;
+  }
+
+  .hp-bar-fill {
+    height: 100%;
+    width: 100%;
+    transition: width 0.35s ease-out;
+  }
+
+  .hp-hero-fill { background: linear-gradient(90deg, #16a34a, #4ade80); }
+  .hp-enemy-fill { background: linear-gradient(90deg, #b91c1c, #f87171); }
+
+  .sprite-wrapper {
+    width: 120px;
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    transition: transform 0.2s;
+  }
+
+  .idle-anim {
+    animation: floatIdle 2.2s ease-in-out infinite;
+  }
+
+  @keyframes floatIdle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+
+  .hero-attack { animation: lungeRight 0.4s ease-in-out; }
+  @keyframes lungeRight {
+    0% { transform: translateX(0); }
+    45% { transform: translateX(130px) scale(1.1); }
+    100% { transform: translateX(0); }
+  }
+
+  .enemy-attack { animation: lungeLeft 0.4s ease-in-out; }
+  @keyframes lungeLeft {
+    0% { transform: translateX(0); }
+    45% { transform: translateX(-130px) scale(1.1); }
+    100% { transform: translateX(0); }
+  }
+
+  .shake-hit {
+    animation: shakeAnim 0.4s ease-in-out;
+    filter: brightness(2) saturate(2) hue-rotate(-30deg);
+  }
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-12px); }
+    40% { transform: translateX(12px); }
+    60% { transform: translateX(-8px); }
+    80% { transform: translateX(8px); }
+  }
+
+  .arena-shake { animation: arenaImpact 0.35s ease; }
+  @keyframes arenaImpact {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-5px, 4px); }
+    50% { transform: translate(5px, -4px); }
+    75% { transform: translate(-4px, -2px); }
+  }
+
+  .slash-fx {
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 10;
+  }
+  .slash-active { animation: slashPop 0.4s ease-out forwards; }
+  @keyframes slashPop {
+    0% { opacity: 1; transform: scale(0.4) rotate(-25deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(0deg); }
+    100% { opacity: 0; transform: scale(1.4) rotate(15deg); }
+  }
+
+  .dmg-text {
+    position: absolute;
+    top: -15px;
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 2px 6px #000, 0 0 10px #dc2626;
+    pointer-events: none;
+    animation: floatDmg 0.85s ease-out forwards;
+    z-index: 15;
+  }
+  @keyframes floatDmg {
+    0% { opacity: 1; transform: translateY(0) scale(0.8); }
+    30% { transform: translateY(-20px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-50px) scale(1); }
+  }
+
+  /* Battle Log */
+  .battle-log {
+    background: #0f172a;
+    text-align: center;
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    color: #e2e8f0;
+    border-bottom: 2px solid #334155;
+    min-height: 38px;
+  }
+
+  /* Question & Answers */
+  .quiz-section { padding: 18px 20px; }
+
+  .question-card {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border: 2px solid var(--accent-blue);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    position: relative;
+  }
+
+  .q-hint {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--accent-blue);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .q-japanese {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .q-romaji {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--border-gold);
+  }
+
+  .q-romaji.masked {
+    color: #64748b;
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: 2px solid #475569;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    box-shadow: 0 4px 0 #1e293b;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: #3b82f6;
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #1d4ed8;
+  }
+
+  .option-btn:disabled { cursor: not-allowed; opacity: 0.85; }
+  .option-btn.correct { background: #16a34a !important; border-color: #86efac !important; box-shadow: 0 4px 0 #14532d !important; }
+  .option-btn.wrong { background: #dc2626 !important; border-color: #fca5a5 !important; box-shadow: 0 4px 0 #7f1d1d !important; }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 13, 22, 0.95);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 50;
+    overflow-y: auto;
+  }
+
+  .hidden { display: none !important; }
+
+  .overlay h1 {
+    font-size: 1.9rem;
+    color: var(--border-gold);
+    margin-bottom: 8px;
+  }
+
+  .overlay p.subtitle {
+    color: #cbd5e1;
+    max-width: 560px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+    font-size: 0.95rem;
+  }
+
+  /* Difficulty Selector Cards */
+  .diff-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 620px;
+    margin-bottom: 20px;
+  }
+
+  .diff-card {
+    background: #1e293b;
+    border: 2px solid #475569;
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .diff-card:hover {
+    border-color: #94a3b8;
+    transform: translateY(-2px);
+  }
+
+  .diff-card.selected {
+    border-color: var(--border-gold);
+    background: rgba(245, 158, 11, 0.14);
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+  }
+
+  .diff-title {
+    font-weight: 800;
+    font-size: 1rem;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .diff-tag {
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: var(--border-gold);
+  }
+
+  .diff-desc {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    line-height: 1.35;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a;
+    border: none;
+    padding: 13px 32px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #92400e;
+    transition: 0.2s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+
+  /* Dictionary Modal */
+  .dict-box {
+    width: 100%;
+    max-width: 680px;
+    background: #1e293b;
+    border: 2px solid var(--border-gold);
+    border-radius: 14px;
+    padding: 18px;
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dict-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .dict-search {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: white;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+  }
+
+  .dict-list {
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+    text-align: left;
+    padding-right: 4px;
+  }
+
+  .dict-item {
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .dict-item .lvl-pill {
+    float: right;
+    font-size: 0.68rem;
+    background: #1e293b;
+    color: #94a3b8;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .dict-item .jp { font-weight: 700; color: #38bdf8; font-size: 1rem; }
+  .dict-item .rm { font-size: 0.82rem; color: #fbbf24; }
+  .dict-item .id { font-size: 0.9rem; color: #e2e8f0; margin-top: 2px; }
+
+  @media (max-width: 600px) {
+    .options-grid, .diff-grid { grid-template-columns: 1fr; }
+    .arena { height: 235px; padding: 12px; }
+    .sprite-wrapper { width: 92px; height: 92px; }
+    .q-japanese { font-size: 1.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container" id="gameContainer">
+  <!-- Top HUD -->
+  <div class="top-bar">
+    <div class="game-title">⚔️ NIHONGO QUEST</div>
+    <div class="stats-group">
+      <span class="badge rank" id="rankBadge">Pemula</span>
+      <span class="badge" id="stageBadge">Stage 1/5</span>
+      <span class="badge combo" id="comboBadge">Combo: 0x</span>
+      <span class="badge" id="scoreBadge">Skor: 0</span>
+      <button class="btn-icon" onclick="openMenu()">⚙️ Level</button>
+      <button class="btn-icon" onclick="toggleDict(true)">📖 Kamus</button>
+      <button class="btn-icon" id="soundBtn" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+
+  <!-- Countdown Timer Bar -->
+  <div class="timer-container" id="timerContainer">
+    <div class="timer-fill" id="timerFill"></div>
+  </div>
+
+  <!-- Fantasy Battle Arena -->
+  <div class="arena" id="arena">
+    <div class="moon"></div>
+
+    <!-- Hero Side -->
+    <div class="combatant">
+      <div class="status-box">
+        <div class="name-row">
+          <span id="heroRankTitle">🛡️ Ksatria Pemula</span>
+          <span id="heroHpText">100/100</span>
+        </div>
+        <div class="hp-bar-bg">
+          <div class="hp-bar-fill hp-hero-fill" id="heroHpBar"></div>
+        </div>
+      </div>
+      <div class="sprite-wrapper idle-anim" id="heroSprite">
+        <svg viewBox="0 0 120 120" width="115" height="115">
+          <ellipse cx="60" cy="110" rx="34" ry="8" fill="rgba(0,0,0,0.4)"/>
+          <path d="M40 52 L22 98 L55 92 Z" fill="#dc2626"/>
+          <rect x="42" y="50" width="36" height="42" rx="8" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="60" cy="34" r="20" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2"/>
+          <rect x="48" y="28" width="26" height="10" rx="3" fill="#0f172a"/>
+          <circle cx="56" cy="33" r="2.5" fill="#38bdf8"/>
+          <circle cx="68" cy="33" r="2.5" fill="#38bdf8"/>
+          <path d="M56 14 Q45 2 35 12 Q48 16 56 16 Z" fill="#f59e0b"/>
+          <path d="M26 56 L46 56 L46 78 Q36 90 26 78 Z" fill="#2563eb" stroke="#fbbf24" stroke-width="2.5"/>
+          <rect x="82" y="22" width="6" height="46" rx="2" fill="#e2e8f0" transform="rotate(18 82 55)"/>
+          <rect x="75" y="60" width="20" height="5" rx="2" fill="#f59e0b" transform="rotate(18 82 55)"/>
+        </svg>
+        <svg class="slash-fx" id="heroSlash" viewBox="0 0 100 100">
+          <path d="M15 85 Q50 50 85 15" stroke="#ef4444" stroke-width="10" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Enemy Side -->
+    <div class="combatant">
+      <div class="status-box">
+        <div class="name-row">
+          <span id="enemyName">Slime Rimba</span>
+          <span id="enemyHpText">60/60</span>
+        </div>
+        <div class="hp-bar-bg">
+          <div class="hp-bar-fill hp-enemy-fill" id="enemyHpBar"></div>
+        </div>
+      </div>
+      <div class="sprite-wrapper idle-anim" id="enemySprite">
+        <div id="enemySvgContainer"></div>
+        <svg class="slash-fx" id="enemySlash" viewBox="0 0 100 100">
+          <path d="M10 20 Q55 45 90 80" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <path d="M85 15 Q50 50 15 85" stroke="#fde047" stroke-width="6" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Battle Feed -->
+  <div class="battle-log" id="battleLog">
+    Pilih arti bahasa Indonesia yang tepat untuk menyerang monster!
+  </div>
+
+  <!-- Question & Choices -->
+  <div class="quiz-section">
+    <div class="question-card">
+      <div class="q-hint" id="qHint">Apa arti kata berikut?</div>
+      <div class="q-japanese" id="qJapanese">おはよう</div>
+      <div class="q-romaji" id="qRomaji">(Ohayou)</div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+  </div>
+
+  <!-- Start & Difficulty Selection Overlay -->
+  <div class="overlay" id="startOverlay">
+    <h1>⚔️ Nihongo Quest</h1>
+    <p class="subtitle">
+      Pilih tingkat kesulitan petualanganmu! Jawaban <strong>BENAR</strong> menyerang monster, jawaban <strong>SALAH</strong> atau kehabisan waktu membuat monster menyerangmu.
+    </p>
+
+    <div class="diff-grid" id="diffGrid">
+      <div class="diff-card selected" data-diff="pemula" onclick="selectDifficulty('pemula', this)">
+        <div class="diff-title">🌱 1. Pemula <span class="diff-tag">Santai</span></div>
+        <div class="diff-desc">Salam & kata dasar harian. Huruf Jepang + Romaji tampil penuh. Tanpa batas waktu.</div>
+      </div>
+
+      <div class="diff-card" data-diff="menengah" onclick="selectDifficulty('menengah', this)">
+        <div class="diff-title">⚔️ 2. Menengah <span class="diff-tag">15 Detik</span></div>
+        <div class="diff-desc">Kosakata kata kerja, sifat & tempat. Huruf Jepang + Romaji lengkap dengan timer 15 detik.</div>
+      </div>
+
+      <div class="diff-card" data-diff="mahir" onclick="selectDifficulty('mahir', this)">
+        <div class="diff-title">🔥 3. Mahir <span class="diff-tag">10 Detik</span></div>
+        <div class="diff-desc">Kanji dasar & ungkapan umum. Romaji disembunyikan (muncul saat salah). Monster lebih kuat!</div>
+      </div>
+
+      <div class="diff-card" data-diff="master" onclick="selectDifficulty('master', this)">
+        <div class="diff-title">👑 4. Master <span class="diff-tag">7 Detik</span></div>
+        <div class="diff-desc">Semua kosakata & Kanji tanpa Romaji! Waktu hanya 7 detik, monster ber-HP tebal & serangan mematikan.</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="startGame()">Mulai Pertarungan</button>
+  </div>
+
+  <!-- End Screen Overlay -->
+  <div class="overlay hidden" id="endOverlay">
+    <h1 id="endTitle">Kemenangan!</h1>
+    <p class="subtitle" id="endDesc">Semua monster berhasil dikalahkan!</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button class="btn-primary" onclick="startGame()">Main Lagi (Level Sama)</button>
+      <button class="btn-icon" style="padding:13px 20px; font-size:1rem;" onclick="openMenu()">Ganti Tingkat Kesulitan</button>
+    </div>
+  </div>
+
+  <!-- Mini Dictionary Modal -->
+  <div class="overlay hidden" id="dictOverlay">
+    <div class="dict-box">
+      <div class="dict-header">
+        <h3 style="color:#f59e0b;">📖 Kamus Kosakata (Pemula - Master)</h3>
+        <button class="btn-icon" onclick="toggleDict(false)">✖ Tutup</button>
+      </div>
+      <input type="text" class="dict-search" id="dictSearch" placeholder="Cari kata Jepang, romaji, arti, atau level..." oninput="renderDict()">
+      <div class="dict-list" id="dictList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Pengaturan Tingkat Kesulitan (Pemula -> Master)
+  const DIFFICULTY_SETTINGS = {
+    pemula: {
+      label: "Pemula",
+      heroTitle: "🛡️ Ksatria Pemula",
+      heroMaxHp: 120,
+      heroAtk: 25,
+      heroCrit: 40,
+      enemyHpMult: 1.0,
+      enemyAtkMult: 0.8,
+      timeLimit: 0, // Tanpa batas waktu
+      showRomaji: true,
+      scoreMult: 1,
+      levelsIncluded: ["pemula"]
+    },
+    menengah: {
+      label: "Menengah",
+      heroTitle: "⚔️ Pendekar Menengah",
+      heroMaxHp: 100,
+      heroAtk: 22,
+      heroCrit: 38,
+      enemyHpMult: 1.25,
+      enemyAtkMult: 1.0,
+      timeLimit: 15, // 15 detik per soal
+      showRomaji: true,
+      scoreMult: 1.5,
+      levelsIncluded: ["pemula", "menengah"]
+    },
+    mahir: {
+      label: "Mahir",
+      heroTitle: "🔥 Samurai Mahir",
+      heroMaxHp: 100,
+      heroAtk: 20,
+      heroCrit: 35,
+      enemyHpMult: 1.5,
+      enemyAtkMult: 1.25,
+      timeLimit: 10, // 10 detik per soal
+      showRomaji: false, // Romaji disembunyikan
+      scoreMult: 2,
+      levelsIncluded: ["menengah", "mahir"]
+    },
+    master: {
+      label: "Master",
+      heroTitle: "👑 Shogun Master",
+      heroMaxHp: 90,
+      heroAtk: 20,
+      heroCrit: 35,
+      enemyHpMult: 1.8,
+      enemyAtkMult: 1.5,
+      timeLimit: 7, // 7 detik per soal
+      showRomaji: false,
+      scoreMult: 3,
+      levelsIncluded: ["pemula", "menengah", "mahir", "master"]
+    }
+  };
+
+  // Database Kosakata Bertingkat (Pemula - Master)
+  const VOCAB_BANK = [
+    // Level 1: Pemula (Salam & Kata Dasar)
+    { lvl: "pemula", jp: "こんにちは", rm: "Konnichiwa", id: "Halo / Selamat siang" },
+    { lvl: "pemula", jp: "おはよう", rm: "Ohayou", id: "Selamat pagi" },
+    { lvl: "pemula", jp: "こんばんは", rm: "Konbanwa", id: "Selamat malam" },
+    { lvl: "pemula", jp: "おやすみなさい", rm: "Oyasuminasai", id: "Selamat tidur" },
+    { lvl: "pemula", jp: "さようなら", rm: "Sayounara", id: "Selamat tinggal" },
+    { lvl: "pemula", jp: "ありがとう", rm: "Arigatou", id: "Terima kasih" },
+    { lvl: "pemula", jp: "すみません", rm: "Sumimasen", id: "Permisi / Maaf" },
+    { lvl: "pemula", jp: "いただきます", rm: "Itadakimasu", id: "Selamat makan" },
+    { lvl: "pemula", jp: "ごちそうさま", rm: "Gochisousama", id: "Terima kasih atas makanannya" },
+    { lvl: "pemula", jp: "はい", rm: "Hai", id: "Ya" },
+    { lvl: "pemula", jp: "いいえ", rm: "Iie", id: "Tidak" },
+    { lvl: "pemula", jp: "水", rm: "Mizu", id: "Air" },
+    { lvl: "pemula", jp: "猫", rm: "Neko", id: "Kucing" },
+    { lvl: "pemula", jp: "犬", rm: "Inu", id: "Anjing" },
+    { lvl: "pemula", jp: "本", rm: "Hon", id: "Buku" },
+
+    // Level 2: Menengah (Sekolah, Kata Kerja, Sifat Dasar)
+    { lvl: "menengah", jp: "学校", rm: "Gakkou", id: "Sekolah" },
+    { lvl: "menengah", jp: "先生", rm: "Sensei", id: "Guru" },
+    { lvl: "menengah", jp: "学生", rm: "Gakusei", id: "Siswa / Pelajar" },
+    { lvl: "menengah", jp: "友達", rm: "Tomodachi", id: "Teman" },
+    { lvl: "menengah", jp: "食べる", rm: "Taberu", id: "Makan" },
+    { lvl: "menengah", jp: "飲む", rm: "Nomu", id: "Minum" },
+    { lvl: "menengah", jp: "行く", rm: "Iku", id: "Pergi" },
+    { lvl: "menengah", jp: "見る", rm: "Miru", id: "Melihat" },
+    { lvl: "menengah", jp: "大きい", rm: "Ookii", id: "Besar" },
+    { lvl: "menengah", jp: "小さい", rm: "Chiisai", id: "Kecil" },
+    { lvl: "menengah", jp: "新しい", rm: "Atarashii", id: "Baru" },
+    { lvl: "menengah", jp: "美味しい", rm: "Oishii", id: "Enak / Lezat" },
+    { lvl: "menengah", jp: "電車", rm: "Densha", id: "Kereta api" },
+    { lvl: "menengah", jp: "病院", rm: "Byouin", id: "Rumah sakit" },
+
+    // Level 3: Mahir (Kanji & Kosakata Menengah-Atas)
+    { lvl: "mahir", jp: "図書館", rm: "Toshokan", id: "Perpustakaan" },
+    { lvl: "mahir", jp: "勉強する", rm: "Benkyou suru", id: "Belajar" },
+    { lvl: "mahir", jp: "難しい", rm: "Muzukashii", id: "Sulit" },
+    { lvl: "mahir", jp: "簡単", rm: "Kantan", id: "Mudah" },
+    { lvl: "mahir", jp: "天気", rm: "Tenki", id: "Cuaca" },
+    { lvl: "mahir", jp: "時間", rm: "Jikan", id: "Waktu" },
+    { lvl: "mahir", jp: "約束", rm: "Yakusoku", id: "Janji" },
+    { lvl: "mahir", jp: "質問", rm: "Shitsumon", id: "Pertanyaan" },
+    { lvl: "mahir", jp: "答え", rm: "Kotae", id: "Jawaban" },
+    { lvl: "mahir", jp: "旅行", rm: "Ryokou", id: "Perjalanan / Wisata" },
+    { lvl: "mahir", jp: "働く", rm: "Hataraku", id: "Bekerja" },
+    { lvl: "mahir", jp: "危ない", rm: "Abunai", id: "Berbahaya" },
+
+    // Level 4: Master (Kanji Kompleks & Ungkapan Lanjut)
+    { lvl: "master", jp: "一生懸命", rm: "Isshoukenmei", id: "Sungguh-sungguh" },
+    { lvl: "master", jp: "経験", rm: "Keiken", id: "Pengalaman" },
+    { lvl: "master", jp: "準備", rm: "Junbi", id: "Persiapan" },
+    { lvl: "master", jp: "成功", rm: "Seikou", id: "Keberhasilan" },
+    { lvl: "master", jp: "努力", rm: "Doryoku", id: "Usaha keras" },
+    { lvl: "master", jp: "環境", rm: "Kankyou", id: "Lingkungan" },
+    { lvl: "master", jp: "責任", rm: "Sekinin", id: "Tanggung jawab" },
+    { lvl: "master", jp: "想像", rm: "Souzou", id: "Imajinasi" },
+    { lvl: "master", jp: "感謝", rm: "Kansha", id: "Rasa syukur" },
+    { lvl: "master", jp: "勝利", rm: "Shouri", id: "Kemenangan" }
+  ];
+
+  // 5 Monster Stages
+  const MONSTERS = [
+    {
+      name: "Slime Rimba",
+      baseHp: 60,
+      baseAtk: 15,
+      svg: `<svg viewBox="0 0 120 120" width="115" height="115">
+              <ellipse cx="60" cy="108" rx="40" ry="8" fill="rgba(0,0,0,0.4)"/>
+              <path d="M22 92 Q20 42 60 40 Q100 42 98 92 Q95 104 60 104 Q25 104 22 92 Z" fill="#22c55e" stroke="#86efac" stroke-width="2.5"/>
+              <circle cx="46" cy="72" r="6" fill="#0f172a"/><circle cx="44" cy="70" r="2" fill="#fff"/>
+              <circle cx="74" cy="72" r="6" fill="#0f172a"/><circle cx="72" cy="70" r="2" fill="#fff"/>
+              <path d="M52 84 Q60 92 68 84" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>`
+    },
+    {
+      name: "Goblin Penjaga",
+      baseHp: 80,
+      baseAtk: 20,
+      svg: `<svg viewBox="0 0 120 120" width="115" height="115">
+              <ellipse cx="60" cy="110" rx="34" ry="8" fill="rgba(0,0,0,0.4)"/>
+              <polygon points="22,42 38,52 34,62" fill="#65a30d"/>
+              <polygon points="98,42 82,52 86,62" fill="#65a30d"/>
+              <rect x="40" y="62" width="40" height="38" rx="8" fill="#78350f"/>
+              <circle cx="60" cy="46" r="22" fill="#65a30d" stroke="#bef264" stroke-width="2"/>
+              <circle cx="52" cy="44" r="4" fill="#ef4444"/>
+              <circle cx="68" cy="44" r="4" fill="#ef4444"/>
+              <path d="M48 56 L72 56" stroke="#0f172a" stroke-width="3"/>
+              <polygon points="52,56 55,50 58,56" fill="#fff"/>
+              <polygon points="62,56 65,50 68,56" fill="#fff"/>
+            </svg>`
+    },
+    {
+      name: "Ksatria Tengkorak",
+      baseHp: 100,
+      baseAtk: 22,
+      svg: `<svg viewBox="0 0 120 120" width="115" height="115">
+              <ellipse cx="60" cy="110" rx="35" ry="8" fill="rgba(0,0,0,0.4)"/>
+              <rect x="42" y="58" width="36" height="40" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+              <circle cx="60" cy="38" r="20" fill="#e2e8f0"/>
+              <rect x="49" y="50" width="22" height="12" rx="4" fill="#e2e8f0"/>
+              <circle cx="52" cy="38" r="5" fill="#0f172a"/><circle cx="52" cy="38" r="2" fill="#f43f5e"/>
+              <circle cx="68" cy="38" r="5" fill="#0f172a"/><circle cx="68" cy="38" r="2" fill="#f43f5e"/>
+              <line x1="54" y1="54" x2="54" y2="61" stroke="#0f172a" stroke-width="2"/>
+              <line x1="60" y1="54" x2="60" y2="61" stroke="#0f172a" stroke-width="2"/>
+              <line x1="66" y1="54" x2="66" y2="61" stroke="#0f172a" stroke-width="2"/>
+            </svg>`
+    },
+    {
+      name: "Oni Merah Murka",
+      baseHp: 120,
+      baseAtk: 25,
+      svg: `<svg viewBox="0 0 120 120" width="115" height="115">
+              <ellipse cx="60" cy="110" rx="38" ry="8" fill="rgba(0,0,0,0.4)"/>
+              <polygon points="42,24 48,6 54,24" fill="#fef08a"/>
+              <polygon points="66,24 72,6 78,24" fill="#fef08a"/>
+              <rect x="36" y="58" width="48" height="42" rx="10" fill="#991b1b"/>
+              <circle cx="60" cy="40" r="22" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+              <circle cx="51" cy="38" r="4" fill="#fef08a"/>
+              <circle cx="69" cy="38" r="4" fill="#fef08a"/>
+              <path d="M48 50 Q60 44 72 50" stroke="#0f172a" stroke-width="3.5" fill="none"/>
+            </svg>`
+    },
+    {
+      name: "Raja Naga Kegelapan",
+      baseHp: 150,
+      baseAtk: 30,
+      svg: `<svg viewBox="0 0 120 120" width="120" height="120">
+              <ellipse cx="60" cy="112" rx="42" ry="8" fill="rgba(0,0,0,0.5)"/>
+              <polygon points="14,38 42,52 24,78" fill="#6b21a8"/>
+              <polygon points="106,38 78,52 96,78" fill="#6b21a8"/>
+              <path d="M36 98 L44 45 L76 45 L84 98 Z" fill="#4c1d95" stroke="#c084fc" stroke-width="2"/>
+              <polygon points="44,26 36,10 52,22" fill="#f59e0b"/>
+              <polygon points="76,26 84,10 68,22" fill="#f59e0b"/>
+              <circle cx="60" cy="36" r="19" fill="#581c87" stroke="#e879f9" stroke-width="2"/>
+              <circle cx="52" cy="35" r="4" fill="#fde047"/>
+              <circle cx="68" cy="35" r="4" fill="#fde047"/>
+            </svg>`
+    }
+  ];
+
+  // Game State
+  let selectedDiff = 'pemula';
+  let currentConfig = DIFFICULTY_SETTINGS.pemula;
+  let activePool = [];
+  let usedIndices = [];
+
+  let heroHp = 100;
+  let heroMaxHp = 100;
+  let stageIdx = 0;
+  let enemyHp = 60;
+  let enemyMaxHp = 60;
+  let enemyAtk = 15;
+  let score = 0;
+  let combo = 0;
+  let currentQuestion = null;
+  let isLocked = false;
+  let soundEnabled = true;
+
+  // Timer variables
+  let timerInterval = null;
+  let timeLeft = 0;
+
+  // Web Audio Synthesizer
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'attack') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    } else if (type === 'hurt') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(75, now + 0.25);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    } else if (type === 'win') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(554, now + 0.12);
+      osc.frequency.setValueAtTime(659, now + 0.24);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+  }
+
+  function selectDifficulty(diffKey, cardEl) {
+    selectedDiff = diffKey;
+    document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+    cardEl.classList.add('selected');
+  }
+
+  function openMenu() {
+    stopTimer();
+    document.getElementById('endOverlay').classList.add('hidden');
+    document.getElementById('startOverlay').classList.remove('hidden');
+  }
+
+  function startGame() {
+    stopTimer();
+    currentConfig = DIFFICULTY_SETTINGS[selectedDiff];
+
+    // Filter kosakata sesuai level kesulitan
+    activePool = VOCAB_BANK.filter(item => currentConfig.levelsIncluded.includes(item.lvl));
+    usedIndices = [];
+
+    heroMaxHp = currentConfig.heroMaxHp;
+    heroHp = heroMaxHp;
+    stageIdx = 0;
+    score = 0;
+    combo = 0;
+
+    document.getElementById('rankBadge').textContent = currentConfig.label;
+    document.getElementById('heroRankTitle').textContent = currentConfig.heroTitle;
+    document.getElementById('startOverlay').classList.add('hidden');
+    document.getElementById('endOverlay').classList.add('hidden');
+
+    // Tampilkan/sembunyikan bar timer
+    const timerContainer = document.getElementById('timerContainer');
+    if (currentConfig.timeLimit > 0) {
+      timerContainer.style.visibility = 'visible';
+    } else {
+      timerContainer.style.visibility = 'hidden';
+    }
+
+    loadStage(0);
+    nextQuestion();
+  }
+
+  function loadStage(idx) {
+    const monster = MONSTERS[idx];
+    enemyMaxHp = Math.round(monster.baseHp * currentConfig.enemyHpMult);
+    enemyHp = enemyMaxHp;
+    enemyAtk = Math.round(monster.baseAtk * currentConfig.enemyAtkMult);
+
+    document.getElementById('enemyName').textContent = monster.name;
+    document.getElementById('enemySvgContainer').innerHTML = monster.svg;
+    updateHUD();
+    setLog(`⚠️ <strong>${monster.name}</strong> (Mode ${currentConfig.label}) menghadang jalanmu!`);
+  }
+
+  function updateHUD() {
+    document.getElementById('stageBadge').textContent = `Stage ${stageIdx + 1}/${MONSTERS.length}`;
+    document.getElementById('comboBadge').textContent = `Combo: ${combo}x`;
+    document.getElementById('scoreBadge').textContent = `Skor: ${score}`;
+
+    document.getElementById('heroHpText').textContent = `${Math.max(0, heroHp)}/${heroMaxHp}`;
+    document.getElementById('heroHpBar').style.width = `${(Math.max(0, heroHp) / heroMaxHp) * 100}%`;
+
+    document.getElementById('enemyHpText').textContent = `${Math.max(0, enemyHp)}/${enemyMaxHp}`;
+    document.getElementById('enemyHpBar').style.width = `${(Math.max(0, enemyHp) / enemyMaxHp) * 100}%`;
+  }
+
+  function setLog(msg) {
+    document.getElementById('battleLog').innerHTML = msg;
+  }
+
+  function startTimer() {
+    stopTimer();
+    if (currentConfig.timeLimit <= 0) return;
+
+    timeLeft = currentConfig.timeLimit;
+    const fill = document.getElementById('timerFill');
+    fill.style.width = '100%';
+
+    timerInterval = setInterval(() => {
+      if (isLocked) return;
+      timeLeft -= 0.1;
+      const pct = Math.max(0, (timeLeft / currentConfig.timeLimit) * 100);
+      fill.style.width = `${pct}%`;
+
+      if (timeLeft <= 0) {
+        stopTimer();
+        handleTimeOut();
+      }
+    }, 100);
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function handleTimeOut() {
+    if (isLocked) return;
+    isLocked = true;
+
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(b => {
+      b.disabled = true;
+      if (b.textContent === currentQuestion.id) b.classList.add('correct');
+    });
+
+    // Ungkap Romaji jika sebelumnya disembunyikan
+    const romajiEl = document.getElementById('qRomaji');
+    romajiEl.classList.remove('masked');
+    romajiEl.textContent = `(${currentQuestion.rm})`;
+
+    combo = 0;
+    heroHp -= enemyAtk;
+    playTone('hurt');
+    triggerEnemyAttack(enemyAtk);
+    setLog(`⏰ <strong>Waktu Habis!</strong> Arti <em>"${currentQuestion.rm}"</em> adalah <em>"${currentQuestion.id}"</em>. Kamu terkena <strong>${enemyAtk} DMG</strong>!`);
+    updateHUD();
+
+    setTimeout(() => {
+      if (heroHp <= 0) {
+        endGame(false);
+      } else {
+        nextQuestion();
+      }
+    }, 1450);
+  }
+
+  function nextQuestion() {
+    isLocked = false;
+    if (usedIndices.length >= activePool.length) usedIndices = [];
+
+    let qIdx;
+    do {
+      qIdx = Math.floor(Math.random() * activePool.length);
+    } while (usedIndices.includes(qIdx));
+    usedIndices.push(qIdx);
+
+    currentQuestion = activePool[qIdx];
+
+    document.getElementById('qJapanese').textContent = currentQuestion.jp;
+    const romajiEl = document.getElementById('qRomaji');
+
+    if (currentConfig.showRomaji) {
+      romajiEl.classList.remove('masked');
+      romajiEl.textContent = `(${currentQuestion.rm})`;
+    } else {
+      romajiEl.classList.add('masked');
+      romajiEl.textContent = `(Romaji tersembunyi - Mode ${currentConfig.label})`;
+    }
+
+    // Generate 3 pengecoh acak dari VOCAB_BANK
+    const choices = [currentQuestion.id];
+    while (choices.length < 4) {
+      const randItem = VOCAB_BANK[Math.floor(Math.random() * VOCAB_BANK.length)].id;
+      if (!choices.includes(randItem)) choices.push(randItem);
+    }
+    choices.sort(() => Math.random() - 0.5);
+
+    const grid = document.getElementById('optionsGrid');
+    grid.innerHTML = '';
+    choices.forEach(choiceText => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = choiceText;
+      btn.onclick = () => handleAnswer(btn, choiceText);
+      grid.appendChild(btn);
+    });
+
+    startTimer();
+  }
+
+  function showDamagePopup(targetEl, amount, isCritical = false) {
+    const popup = document.createElement('div');
+    popup.className = 'dmg-text';
+    popup.textContent = isCritical ? `CRIT -${amount}!` : `-${amount}`;
+    if (isCritical) popup.style.color = '#38bdf8';
+    targetEl.appendChild(popup);
+    setTimeout(() => popup.remove(), 850);
+  }
+
+  function handleAnswer(clickedBtn, selectedText) {
+    if (isLocked) return;
+    isLocked = true;
+    stopTimer();
+
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(b => b.disabled = true);
+
+    // Tampilkan Romaji setelah menjawab (membantu belajar di mode Mahir/Master)
+    const romajiEl = document.getElementById('qRomaji');
+    romajiEl.classList.remove('masked');
+    romajiEl.textContent = `(${currentQuestion.rm})`;
+
+    const isCorrect = selectedText === currentQuestion.id;
+
+    if (isCorrect) {
+      clickedBtn.classList.add('correct');
+      combo++;
+      const isCrit = combo >= 3;
+      const damage = isCrit ? currentConfig.heroCrit : currentConfig.heroAtk;
+      enemyHp -= damage;
+      score += Math.round((100 + (combo * 20)) * currentConfig.scoreMult);
+
+      playTone('attack');
+      triggerHeroAttack(damage, isCrit);
+      setLog(`⚔️ <strong>Benar!</strong> (${currentQuestion.rm}) Menyerang ${MONSTERS[stageIdx].name} sebesar <strong>${damage} DMG</strong>!`);
+      updateHUD();
+
+      setTimeout(() => {
+        if (enemyHp <= 0) {
+          handleMonsterDefeated();
+        } else {
+          nextQuestion();
+        }
+      }, 950);
+
+    } else {
+      clickedBtn.classList.add('wrong');
+      buttons.forEach(b => {
+        if (b.textContent === currentQuestion.id) b.classList.add('correct');
+      });
+
+      combo = 0;
+      heroHp -= enemyAtk;
+
+      playTone('hurt');
+      triggerEnemyAttack(enemyAtk);
+      setLog(`💥 <strong>Salah!</strong> <em>"${currentQuestion.rm}"</em> berarti <em>"${currentQuestion.id}"</em>. Kamu terkena <strong>${enemyAtk} DMG</strong>!`);
+      updateHUD();
+
+      setTimeout(() => {
+        if (heroHp <= 0) {
+          endGame(false);
+        } else {
+          nextQuestion();
+        }
+      }, 1450);
+    }
+  }
+
+  function triggerHeroAttack(dmg, isCrit) {
+    const hero = document.getElementById('heroSprite');
+    const enemy = document.getElementById('enemySprite');
+    const slash = document.getElementById('enemySlash');
+    const arena = document.getElementById('arena');
+
+    hero.classList.remove('idle-anim');
+    hero.classList.add('hero-attack');
+
+    setTimeout(() => {
+      enemy.classList.add('shake-hit');
+      slash.classList.add('slash-active');
+      arena.classList.add('arena-shake');
+      showDamagePopup(enemy, dmg, isCrit);
+    }, 180);
+
+    setTimeout(() => {
+      hero.classList.remove('hero-attack');
+      hero.classList.add('idle-anim');
+      enemy.classList.remove('shake-hit');
+      slash.classList.remove('slash-active');
+      arena.classList.remove('arena-shake');
+    }, 600);
+  }
+
+  function triggerEnemyAttack(dmg) {
+    const hero = document.getElementById('heroSprite');
+    const enemy = document.getElementById('enemySprite');
+    const slash = document.getElementById('heroSlash');
+    const arena = document.getElementById('arena');
+
+    enemy.classList.remove('idle-anim');
+    enemy.classList.add('enemy-attack');
+
+    setTimeout(() => {
+      hero.classList.add('shake-hit');
+      slash.classList.add('slash-active');
+      arena.classList.add('arena-shake');
+      showDamagePopup(hero, dmg, false);
+    }, 180);
+
+    setTimeout(() => {
+      enemy.classList.remove('enemy-attack');
+      enemy.classList.add('idle-anim');
+      hero.classList.remove('shake-hit');
+      slash.classList.remove('slash-active');
+      arena.classList.remove('arena-shake');
+    }, 600);
+  }
+
+  function handleMonsterDefeated() {
+    playTone('win');
+    heroHp = Math.min(heroMaxHp, heroHp + 20);
+    score += Math.round(250 * currentConfig.scoreMult);
+
+    if (stageIdx + 1 < MONSTERS.length) {
+      stageIdx++;
+      setLog(`🎉 Monster dikalahkan! HP pulih +20. Bersiap menghadapi <strong>${MONSTERS[stageIdx].name}</strong>...`);
+      setTimeout(() => {
+        loadStage(stageIdx);
+        nextQuestion();
+      }, 1250);
+    } else {
+      updateHUD();
+      endGame(true);
+    }
+  }
+
+  function endGame(isVictory) {
+    stopTimer();
+    const overlay = document.getElementById('endOverlay');
+    const title = document.getElementById('endTitle');
+    const desc = document.getElementById('endDesc');
+
+    overlay.classList.remove('hidden');
+    if (isVictory) {
+      title.textContent = `🏆 Kemenangan Mode ${currentConfig.label}!`;
+      title.style.color = "#f59e0b";
+      desc.innerHTML = `Luar biasa! Kamu berhasil menaklukkan seluruh monster pada tingkat <strong>${currentConfig.label}</strong>.<br><strong>Skor Akhir: ${score}</strong>`;
+    } else {
+      title.textContent = "💀 Ksatria Tumbang";
+      title.style.color = "#ef4444";
+      desc.innerHTML = `Pertarungan yang sengit di mode <strong>${currentConfig.label}</strong>! Pelajari kembali kosakata di Kamus dan coba lagi.<br><strong>Skor Akhir: ${score}</strong>`;
+    }
+  }
+
+  // Kamus Mini Functions
+  function toggleDict(show) {
+    const modal = document.getElementById('dictOverlay');
+    if (show) {
+      modal.classList.remove('hidden');
+      renderDict();
+    } else {
+      modal.classList.add('hidden');
+    }
+  }
+
+  function renderDict() {
+    const keyword = document.getElementById('dictSearch').value.toLowerCase();
+    const list = document.getElementById('dictList');
+    list.innerHTML = '';
+
+    VOCAB_BANK.filter(item =>
+      item.jp.includes(keyword) ||
+      item.rm.toLowerCase().includes(keyword) ||
+      item.id.toLowerCase().includes(keyword) ||
+      item.lvl.toLowerCase().includes(keyword)
+    ).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'dict-item';
+      div.innerHTML = `
+        <span class="lvl-pill">${item.lvl.toUpperCase()}</span>
+        <div class="jp">${item.jp}</div>
+        <div class="rm">${item.rm}</div>
+        <div class="id">${item.id}</div>
+      `;
+      list.appendChild(div);
+    });
+  }
+</script>
+
+</body>
+</html>
+ 
